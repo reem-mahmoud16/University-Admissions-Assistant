@@ -5,19 +5,6 @@ from src.agents import AgentsFlow
 # Initialize your multi-agent flow once at startup
 flow = AgentsFlow()
 
-def test_respond(user_message, history):
-    if not user_message or not user_message.strip():
-        return "", history
-
-    # Call your existing Supervisor -> Writer -> Reviewer pipeline
-    answer = "Hello there..."
-
-    # Append messages in Gradio's OpenAI-style messages format
-    history = history + [
-        {"role": "user", "content": user_message},
-        {"role": "assistant", "content": answer},
-    ]
-    return "", history
 
 def respond(user_message, history):
     if not user_message or not user_message.strip():
@@ -65,8 +52,8 @@ with gr.Blocks(title="University Admissions Assistant") as demo:
         clear_btn = gr.Button("Clear", variant="secondary", elem_id="clear-btn")
 
     # Send on button click or pressing Enter
-    send_btn.click(fn=test_respond, inputs=[msg, chatbot], outputs=[msg, chatbot])
-    msg.submit(fn=test_respond, inputs=[msg, chatbot], outputs=[msg, chatbot])
+    send_btn.click(fn=respond, inputs=[msg, chatbot], outputs=[msg, chatbot])
+    msg.submit(fn=respond, inputs=[msg, chatbot], outputs=[msg, chatbot])
 
     # Clear both textbox and chatbot (plus ConversationBufferWindowMemory)
     clear_btn.click(fn=clear_chat, inputs=None, outputs=[msg, chatbot])
