@@ -2,4 +2,4 @@ from src.agents import AgentsFlow  # adjust module name if AgentsFlow lives else
 
 flow = AgentsFlow()
 
-print(flow.ask("what are the requirements for the need-based Entrance Bursary Program in McGill university?"))
+print(flow.ask("what are the Oxford university requirements for international students?"))
