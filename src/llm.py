@@ -7,7 +7,7 @@ load_dotenv()
 class LLM:
     def __init__(self):
         self.base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self.chat_model = os.getenv("OLLAMA_CHAT_MODEL", "llama3.2:3b")
+        self.chat_model = os.getenv("OLLAMA_CHAT_MODEL", "qwen2.5:7b")
         self.temperature = float(os.getenv("OLLAMA_TEMPERATURE", "0.0"))
         self.num_ctx = float(os.getenv("OLLAMA_NUM_CTX", "16384"))
 
