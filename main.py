@@ -2,5 +2,4 @@ from src.agents import AgentsFlow  # adjust module name if AgentsFlow lives else
 
 flow = AgentsFlow()
 
-print(flow.ask("Hey, I am Reem. how can you help me?"))
-print(flow.ask("do you remember my name?"))
+print(flow.ask("what are the requirements for the need-based Entrance Bursary Program in McGill university?"))

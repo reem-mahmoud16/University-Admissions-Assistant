@@ -75,7 +75,7 @@ class SupervisorAgent:
         self.rag_agent_tool = RAGAgent().get_rag_agent_tool()
         self.researcher_agent_tool = ResearcherAgent().get_researcher_agent_tool()
         self.memory = ConversationBufferWindowMemory(
-            k=3,
+            k=8,
             memory_key="chat_history",
             return_messages=True,
         )
