@@ -5,7 +5,9 @@ from src.llm import LLM
 from langchain_tavily import TavilySearch
 from pydantic import BaseModel, Field
 from src.prompt_temps import *
-from langchain_classic.memory import ConversationSummaryMemory
+from langchain_classic.agents import AgentExecutor, create_tool_calling_agent
+from langchain_classic.memory import ConversationBufferWindowMemory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -72,25 +74,39 @@ class SupervisorAgent:
         self.llm = LLM().get_llm()
         self.rag_agent_tool = RAGAgent().get_rag_agent_tool()
         self.researcher_agent_tool = ResearcherAgent().get_researcher_agent_tool()
-        self.supervisor_agent = create_agent(
-             model=self.llm, 
-             tools=[self.rag_agent_tool, self.researcher_agent_tool], 
-             system_prompt=supervisor_system_prompt)
+        self.memory = ConversationBufferWindowMemory(
+            k=3,
+            memory_key="chat_history",
+            return_messages=True,
+        )
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", supervisor_system_prompt),
+            MessagesPlaceholder(variable_name="chat_history"),
+            ("human", "{input}"),
+            MessagesPlaceholder(variable_name="agent_scratchpad"),
+        ])
+        supervisor_agent = create_tool_calling_agent(
+            llm=self.llm,
+            tools=[self.rag_agent_tool, self.researcher_agent_tool],
+            prompt=prompt,
+        )
+        self.supervisor_agent = AgentExecutor(
+            agent=supervisor_agent,
+            tools=[self.rag_agent_tool, self.researcher_agent_tool],
+            memory=self.memory,
+        )
         self.supervisor_prompt = supervisor_user_prompt
-        
-    def get_raw_answer(self, user_input:str, last_feedback:str = "", chat_history: str = "") -> str:
-            messages = self.supervisor_prompt.format_messages(
-                user_input=user_input,
-                last_feedback=last_feedback or "None (first attempt)",
-                chat_history=chat_history or "None",
-            )
-            result = self.supervisor_agent.invoke({"messages": messages})
-            return result["messages"][-1].content
 
+    def get_raw_answer(self, user_input: str, last_feedback: str = "") -> str:
+        formatted_input = self.supervisor_prompt.format(
+            user_input=user_input,
+            last_feedback=last_feedback or "None (first attempt)",
+        )
+        result = self.supervisor_agent.invoke({"input": formatted_input})
+        return result["output"]
 
 class WriterOutput(BaseModel):
     draft: str = Field(description="Clear, well-structured answer grounded in findings.")
-    citations: list[str] = Field(default_factory=list, description="Sources or pages referenced.")
 
 
 class WriterAgent:
@@ -131,20 +147,14 @@ class AgentsFlow:
         self.supervisor_agent = SupervisorAgent()
         self.writer_agent = WriterAgent()
         self.reviewer_agent = ReviewerAgent()
-        self.memory = ConversationSummaryMemory(
-            llm=self.supervisor_agent.llm,
-            memory_key="chat_history",
-            return_messages=False,
-        )
 
     def ask(self, user_question:str) -> str:
         max_retries = 3
         loop_tries = 0
         last_feedback = ""
-        history_summary = self.memory.load_memory_variables({}).get("chat_history", "")
-
+       
         while True:
-            raw_answer = self.supervisor_agent.get_raw_answer(user_question, last_feedback, chat_history=history_summary)
+            raw_answer = self.supervisor_agent.get_raw_answer(user_question, last_feedback)
             rewritten_answer = self.writer_agent.write_draft(question=user_question, raw_answer=raw_answer)
             review_result = self.reviewer_agent.review_draft(
                 question=user_question,
@@ -153,10 +163,6 @@ class AgentsFlow:
             )
             loop_tries += 1
             if review_result.approved:
-                self.memory.save_context(
-                    {"input": user_question},
-                    {"output": rewritten_answer.draft},
-                )
                 return rewritten_answer.draft
             elif loop_tries >= max_retries:
                  return f"Unable to produce an approved answer after {max_retries} attempts \nLast feedback: {review_result.feedback}"

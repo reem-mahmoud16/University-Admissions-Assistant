@@ -11,3 +11,5 @@ python-slugify>=8.0.0
 python-dotenv>=1.0.0
 langchain_tavily
 gradio
+langchain-core
+langchain-classic
