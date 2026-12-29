@@ -70,9 +70,9 @@ class ResearcherAgent:
 
 
 class SupervisorAgent:
-    def __init__(self):
+    def __init__(self, rebuild_RAG:bool = False):
         self.llm = LLM().get_llm()
-        self.rag_agent_tool = RAGAgent().get_rag_agent_tool()
+        self.rag_agent_tool = RAGAgent(rebuild_RAG).get_rag_agent_tool()
         self.researcher_agent_tool = ResearcherAgent().get_researcher_agent_tool()
         self.memory = ConversationBufferWindowMemory(
             k=8,
@@ -143,8 +143,8 @@ class ReviewerAgent:
  
 
 class AgentsFlow:
-    def __init__(self):
-        self.supervisor_agent = SupervisorAgent()
+    def __init__(self, rebuild_RAG:bool = False):
+        self.supervisor_agent = SupervisorAgent(rebuild_RAG)
         self.writer_agent = WriterAgent()
         self.reviewer_agent = ReviewerAgent()
 
