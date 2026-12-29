@@ -1,24 +1,38 @@
 import gradio as gr
 from style import custom_css
 from src.agents import AgentsFlow
+import re
+import time
 
 # Initialize your multi-agent flow once at startup
 flow = AgentsFlow()
 
 
 def respond(user_message, history):
+    history = list(history or [])
     if not user_message or not user_message.strip():
-        return "", history
+        yield "", history
+        return
 
-    # Call your existing Supervisor -> Writer -> Reviewer pipeline
-    answer = flow.ask(user_message)
-
-    # Append messages in Gradio's OpenAI-style messages format
-    history = history + [
+    base_history = history + [
         {"role": "user", "content": user_message},
-        {"role": "assistant", "content": answer},
+        {"role": "assistant", "content": "Reviewing answer..."},
     ]
-    return "", history
+    yield "", base_history
+
+    answer = flow.ask(user_message) or ""
+
+    tokens = re.findall(r"\S+\s*", answer)
+    chunk_size = 3  # 2–4 words per tick
+
+    partial = ""
+    for i in range(0, len(tokens), chunk_size):
+        partial += "".join(tokens[i : i + chunk_size])
+        yield "", history + [
+            {"role": "user", "content": user_message},
+            {"role": "assistant", "content": partial},
+        ]
+        time.sleep(0.025)
 
 
 def clear_chat():
@@ -67,4 +81,5 @@ theme = gr.themes.Soft(
 
 
 if __name__ == "__main__":
+    demo.queue()
     demo.launch(theme=theme, css=custom_css)
