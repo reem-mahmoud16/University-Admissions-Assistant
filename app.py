@@ -82,4 +82,9 @@ theme = gr.themes.Soft(
 
 if __name__ == "__main__":
     demo.queue()
-    demo.launch(theme=theme, css=custom_css)
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=7861,
+        theme=theme,
+        css=custom_css,
+    )
