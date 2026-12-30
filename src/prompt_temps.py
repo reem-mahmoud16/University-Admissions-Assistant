@@ -9,8 +9,8 @@ rag_search_tool_description = """
     Search the indexed internal document database covering the 3 target universities (McGill, Toronto and Waterloo universities).
 
     Use this tool when:
-    - The user asks about admissions, tuition, programs, deadlines, scholarships, or policies for any of the 3 indexed universities (McGill, Toronto and Waterloo universities).
-    - You need exact passages accompanied by source filenames and page citations.
+    - The user asks about requirements, admissions, tuition, programs, deadlines, scholarships, or policies for any of the 3 indexed universities (McGill, Toronto and Waterloo universities).
+    - You need exact passages accompanied by source filenames.
 
     Input:
     - query (str): A focused, keyword-rich search query describing the specific fact or policy needed.

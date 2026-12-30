@@ -33,9 +33,9 @@ class RAGAgent:
                 )
         return search_tool
 
-    def ask_rag(self, question: str) -> str:
+    def ask_rag(self, query: str) -> str:
         result = self.rag_agent.invoke(
-                            {"messages": [{"role": "user", "content": question}]}
+                            {"messages": [{"role": "user", "content": query}]}
                         )["messages"][-1].content
         return result
 
@@ -54,9 +54,9 @@ class ResearcherAgent:
         general_search_tool = TavilySearch(max_results=5)
         self.researcher_agent = create_agent(model=self.llm, tools=[general_search_tool], system_prompt=web_search_agent_system_prompt)
 
-    def ask_researcher(self, question:str) -> str:
+    def ask_researcher(self, query:str) -> str:
         result = self.researcher_agent.invoke(
-                            {"messages": [{"role": "user", "content": question}]}
+                            {"messages": [{"role": "user", "content": query}]}
                         )["messages"][-1].content
         return result
     
