@@ -15,9 +15,6 @@ __pycache__/
 .vscode/
 .idea/
 
-Data/
-faiss_index/
-
 Dockerfile
 docker-compose*.yml
 .dockerignore
